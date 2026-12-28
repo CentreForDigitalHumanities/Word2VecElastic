@@ -1,7 +1,5 @@
 #!/usr/bin/env python
-"""Generate a set of time shifting models from the given period of years. Each
-one of the models spans a given number of years.
-"""
+"""Generate a set of time shifting models from the given period of years."""
 import csv
 from os.path import join
 import os
@@ -30,6 +28,19 @@ MIN_COUNT = 80
 N_DIMS = 100
 WINDOW_SIZE = 5
 
+
+def model_intervals(start_year, end_year, n_years, shift_years):
+    """Yield half-open intervals, extending the last one to cover any remainder."""
+    if 0 < end_year - start_year < n_years:
+        yield start_year, end_year
+        return
+
+    starts = range(start_year, end_year - n_years + 1, shift_years)
+    for start in starts:
+        end = end_year if start == starts[-1] else start + n_years
+        yield start, end
+
+
 @click.command()
 @click.option(
     '-c', '--corpus', help="Name of the corpus configuration object", required=True
@@ -44,7 +55,7 @@ WINDOW_SIZE = 5
 @click.option(
     '-e',
     '--end_year',
-    help="Year until which to continue training",
+    help="Exclusive end year of training",
     type=int,
     required=True,
 )
@@ -78,8 +89,8 @@ def generate_models(
     source_directory,
 ):
     """Generate time shifting w2v models on the given time range (start_year - end_year).
-    Each model contains the specified number of years (years_in_model). The start
-    year of each new model is set to be shift_years after the previous model.
+    Models start every shift_years and span n_years. The last model extends
+    to end_year (exclusive). A shorter corpus produces a single model.
     Resulting models are saved in the specified output directory.
     Generates the following files:
     - a full model file ('*full.model')
@@ -147,9 +158,7 @@ def generate_models(
         )
 
     stats = []
-    for year in range(start_year, end_year - n_years + 1, shift_years):
-        start = year
-        end = year + n_years
+    for start, end in model_intervals(start_year, end_year, n_years, shift_years):
         model_name = '{}_{}_{}.wv'.format(corpus, start, end)
         logger.info('Building model: '+ model_name)
         sentences = list(DataCollector(corpus, start, end, source_directory))
