@@ -165,7 +165,7 @@ class DataCollector():
     also pickles a CountVectorizer, which can be later used to reproduce the analyzer
     - index: the name of the alias or index from which to collect data
     - start_year: first year from which to collect data
-    - end_year: last year from which to collect data
+    - end_year: exclusive upper bound for the years to collect
     - analyzer: analyzer for the corpus, which does the following:
         -remove stop words
         -remove numbers

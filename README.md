@@ -68,12 +68,17 @@ python generate_models.py -i your-index-name -s 1960 -e 2000 -md /path/to/output
 Meaning of the flags:
 - c: name of the corpus
 - s: start year of training
-- e: end year of training
+- e: exclusive end year of training
 - md: set the output directory where models will be written
 Optional flags:
 - n: number of years per model (default: 10)
 - sh: shift between models (default: 5)
 - sd: path to output preprocessed training data (default: 'source_data')
+
+The last model extends to the requested end year if the regular windows leave
+years uncovered at the end. For example, with `-s 1999 -e 2026 -n 10 -sh 5`,
+the final window is 2014–2026 and includes data through 2025. Use `-e 2027`
+to include 2026. A range shorter than one window produces a single model.
 
 You can also run
 `python generate_models.py -h` to see this documentation.
